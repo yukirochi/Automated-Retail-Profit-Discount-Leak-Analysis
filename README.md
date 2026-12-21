@@ -1,5 +1,5 @@
 # Automated Retail Profit & Discount Leak Analysis
-
+![Architecture Preview](PANDD.jpg)
 ![Dashboard Preview](dashboard.png)
 
 > **Portfolio Project:** An end-to-end automated retail reporting pipeline built with Microsoft Excel, Power Query, and VBA.
@@ -82,13 +82,75 @@ This project transforms the Kaggle **Sample Superstore** dataset (~10,000 rows) 
 |---|---|
 | [`Book1.xlsm`](Book1.xlsm) | Main macro-enabled workbook containing the Dashboard, PivotTables, Power Query, and VBA automation. |
 | [`Executive_Report_2026-12-20.pdf`](Executive_Report_2026-12-20.pdf) | Sample one-page landscape executive report exported through the VBA automation. |
+| [`drop_the_raw_files_here/`](drop_the_raw_files_here/) | Source folder used by the workbook's Power Query. |
 
 ## How to Use
 
-1. Download [`Book1.xlsm`](Book1.xlsm) locally.
-   - A local download avoids OneDrive URL path issues during PDF export.
-2. Open the workbook in Microsoft Excel and **enable macros** when prompted.
-3. Use **Data → Refresh All** to update the report from the source CSV files.
-4. Click the **Export** button to generate a dated PDF report.
+### 1. Prepare the project
 
-> The generated PDF is saved beside the workbook as `Executive_Report_YYYY-MM-DD.pdf`.
+1. Download or clone the entire project folder, not only `Book1.xlsm`.
+2. Keep `Book1.xlsm` beside the `drop_the_raw_files_here` folder.
+3. Save the workbook to a normal local folder. Avoid opening it directly from a browser or a OneDrive URL, because the export macro requires a saved local workbook path.
+
+### 2. Open and enable the workbook
+
+1. Open [`Book1.xlsm`](Book1.xlsm) in desktop Microsoft Excel for Windows.
+2. If Excel shows a security warning, choose **Enable Content** only if you trust this project.
+3. Confirm that the workbook contains these tabs:
+   - `Dashboard`
+   - `Pivot_Staging`
+   - `Raw_Exceptions`
+
+### 3. Load or update the source data
+
+The Power Query reads CSV files from `drop_the_raw_files_here`.
+
+- The folder currently contains:
+  - `Sample_ Superstore.csv` — the full Sample Superstore dataset.
+  - `superstore_sample_20_rows.csv` — a 20-row test sample.
+- Because the query loads every CSV in the folder, both files are currently included. Remove or move the 20-row file if you want the dashboard to use only the full dataset.
+- When adding your own CSV, keep the original column headers and place the file inside `drop_the_raw_files_here`.
+
+To refresh the dashboard:
+
+1. In Excel, select **Data → Refresh All**.
+2. Wait until Excel finishes refreshing the Power Query, tables, and PivotTables.
+3. The dashboard should update with the latest source data.
+
+For the workbook's one-click refresh workflow, press **Alt+F8**, select **RefreshAndTimestamp**, and click **Run**. This refreshes the workbook and writes the update time to `Dashboard!A2`.
+
+### 4. Review the dashboard
+
+Open the `Dashboard` tab to review the executive summary, discount-tier profit leakage, regional/category underperformers, and shipping analysis.
+
+Use `Pivot_Staging` for supporting PivotTables and `Raw_Exceptions` for the detailed transformed records.
+
+### 5. Export the executive report
+
+1. Save the workbook.
+2. Press **Alt+F8**.
+3. Select **ExportDashboardToPDF** and click **Run**.
+4. Close the generated PDF before exporting the same date again.
+
+The macro exports only the `Dashboard` sheet as a landscape, one-page PDF. The file is saved beside the workbook as:
+
+```text
+Executive_Report_YYYY-MM-DD.pdf
+```
+
+### 6. Highlight high-risk rows
+
+To flag rows with a profit margin below -20%:
+
+1. Open the `Raw_Exceptions` tab.
+2. Press **Alt+F8**.
+3. Select **HighlightLowMarginExceptions** and click **Run**.
+
+The macro clears previous highlights, finds the `Profit Margin %` column, and colors matching rows in red.
+
+### Troubleshooting
+
+- **Refresh fails or Excel cannot find the source:** In Excel, open **Data → Queries & Connections**, edit the `drop_the_raw_files_here` query, and update its source to the project folder's `drop_the_raw_files_here` directory.
+- **Macros are unavailable:** Use desktop Excel for Windows and enable macros for this workbook in the security warning or Excel Trust Center.
+- **The PDF export fails:** Save the workbook locally, close an existing PDF with the same date, and run `ExportDashboardToPDF` again.
+- **The data has unexpected duplicates:** Check that only the intended CSV files are in `drop_the_raw_files_here`. The query combines all CSV files in that folder.
